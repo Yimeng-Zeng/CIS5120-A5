@@ -22,7 +22,7 @@ struct StyleGuideView: View {
                     Label(paused ? "Paused" : "Turn left", systemImage: paused ? "pause.fill" : "arrow.turn.up.left")
                         .font(.inter(17, "SemiBold"))
                     Button(paused ? "Resume example" : "Pause example") { paused.toggle() }
-                        .buttonStyle(.borderedProminent).tint(Color.ink)
+                        .buttonStyle(.borderedProminent).tint(Color.ink).foregroundStyle(Color.canvas)
                 }.padding().frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color.sunken, in: RoundedRectangle(cornerRadius: 16))
                 Text("Example data. This screen does not start a walk.")

@@ -19,7 +19,7 @@ struct HelloWorldApp: App {
                         .buttonStyle(.bordered)
                 }.foregroundStyle(Color.ink)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color.white.ignoresSafeArea())
+                    .background(Color.canvas.ignoresSafeArea())
                 }
             }
         }

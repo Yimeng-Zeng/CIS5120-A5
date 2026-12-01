@@ -23,7 +23,7 @@ private struct WorkoutFace: View {
                 }
                 NavigationLink("Haptic settings") { HapticSettings(walk: walk) }
                 NavigationLink("Hello styles") { StyleGuideView() }
-            }.background(Color.white).foregroundStyle(Color.ink)
+            }.background(Color.canvas).foregroundStyle(Color.ink)
         }
             .alert("Wrist-down cues", isPresented: Binding(get: { walk.workoutIssue != nil },
                                                           set: { if !$0 { walk.workoutIssue = nil } })) {
@@ -38,7 +38,7 @@ private struct WristFace: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { timeline in
         ZStack {
-            Color.white.ignoresSafeArea()
+            Color.canvas.ignoresSafeArea()
             if let update = link.update {
                 let state = displayState(update, at: timeline.date)
                 VStack(spacing: 6) {
@@ -113,8 +113,8 @@ private struct WristFace: View {
     private func choice(_ title: String, _ choice: StretchChoice, _ id: UUID) -> some View {
         Button { link.choose(choice, for: id) } label: {
             Text(title).font(.inter(14, "SemiBold")).frame(maxWidth: .infinity, minHeight: 34)
-                .foregroundStyle(choice == .undo ? Color.ink : .white)
-                .background(choice == .undo ? .white : Color.ink, in: Capsule())
+                .foregroundStyle(choice == .undo ? Color.ink : Color.canvas)
+                .background(choice == .undo ? Color.canvas : Color.ink, in: Capsule())
                 .overlay { Capsule().strokeBorder(Color.ink, lineWidth: 1) }
         }.buttonStyle(.plain)
     }
