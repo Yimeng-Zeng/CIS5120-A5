@@ -1,0 +1,300 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		5A1158CC268B74EAB4220C94 /* Embedded Watch app */ = {
+			isa = PBXBuildFile;
+			fileRef = B6633596FD53E703A60D0D5D /* HelloWorld Watch.app */;
+			settings = {
+				ATTRIBUTES = (RemoveHeadersOnCopy);
+			};
+		};
+		F4B09FCAF60048278F154CCC /* HelloWorld Swift source */ = {
+			isa = PBXBuildFile;
+			fileRef = FE912DB86B17F85030E0C677 /* HelloWorldApp.swift */;
+		};
+		54C9AE21EA315CE5C4513D10 /* HelloWorld Watch Swift source */ = {
+			isa = PBXBuildFile;
+			fileRef = FE912DB86B17F85030E0C677 /* HelloWorldApp.swift */;
+		};
+		5101ECDAE85F3178572EF076 /* HelloWorld Watch font */ = {
+			isa = PBXBuildFile;
+			fileRef = 2A38D3695E56CEAB1C2DA3B2 /* Inter-ExtraBold.ttf */;
+		};
+		8F65C998D877E2BE6EC1002A /* HelloWorld Watch font license */ = {
+			isa = PBXBuildFile;
+			fileRef = 79B82CE9B64A924266619555 /* LICENSE.txt */;
+		};
+		73E673AD93E058F6B1D8B1A6 /* HelloWorld font */ = {
+			isa = PBXBuildFile;
+			fileRef = 2A38D3695E56CEAB1C2DA3B2 /* Inter-ExtraBold.ttf */;
+		};
+		16CBF4B7CC9771CEE0D33985 /* HelloWorld font license */ = {
+			isa = PBXBuildFile;
+			fileRef = 79B82CE9B64A924266619555 /* LICENSE.txt */;
+		};
+		623A73FD625D269D33F77AD8 /* Watch target proxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F6F4DA8D93E88A08220E03B7 /* Project */;
+			proxyType = 1;
+			remoteGlobalIDString = 7BDB1BCA88B27D47BFDD01BB;
+			remoteInfo = "HelloWorld Watch";
+		};
+		B303503AD0501D6A5C73C0AA /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (5A1158CC268B74EAB4220C94 /* Embedded Watch app */);
+			runOnlyForDeploymentPostprocessing = 0;
+			name = "Embed Watch Content";
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+		};
+		B6633596FD53E703A60D0D5D /* HelloWorld Watch.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = "HelloWorld Watch.app";
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		429116EA702B85BC9522145A /* HelloWorld.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = HelloWorld.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		FE912DB86B17F85030E0C677 /* HelloWorldApp.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = HelloWorldApp.swift;
+			sourceTree = "<group>";
+		};
+		2A38D3695E56CEAB1C2DA3B2 /* Inter-ExtraBold.ttf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = "Inter-ExtraBold.ttf";
+			sourceTree = "<group>";
+		};
+		79B82CE9B64A924266619555 /* LICENSE.txt */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text;
+			path = LICENSE.txt;
+			sourceTree = "<group>";
+		};
+		FFE688A5014306635CD935F7 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (2A38D3695E56CEAB1C2DA3B2 /* Inter-ExtraBold.ttf */, 79B82CE9B64A924266619555 /* LICENSE.txt */);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
+		179F2225059AAC9EC2BB31FD /* Main group */ = {
+			isa = PBXGroup;
+			children = (50D0D8DD11A959484CB838E0 /* Shared */, FFE688A5014306635CD935F7 /* Fonts */, FE0A091FDBFB3E9C31B7A1BD /* Products */);
+			sourceTree = "<group>";
+		};
+		FE0A091FDBFB3E9C31B7A1BD /* Products */ = {
+			isa = PBXGroup;
+			children = (B6633596FD53E703A60D0D5D /* HelloWorld Watch.app */, 429116EA702B85BC9522145A /* HelloWorld.app */);
+			sourceTree = "<group>";
+		};
+		50D0D8DD11A959484CB838E0 /* Shared */ = {
+			isa = PBXGroup;
+			children = (FE912DB86B17F85030E0C677 /* HelloWorldApp.swift */);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		DB8AC1C259EB89D4A131B253 /* HelloWorld */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5D015755F72676EB2C5EBD63 /* HelloWorld configurations */;
+			buildPhases = (96D58CBA822728E8F3AA6998 /* HelloWorld sources */, 8212CC93195DB0C64DD89DB4 /* HelloWorld resources */, B303503AD0501D6A5C73C0AA /* Embed Watch Content */);
+			buildRules = ();
+			dependencies = (DAD1B4C163E18312F26BC41E /* Watch target dependency */);
+			name = HelloWorld;
+			productName = HelloWorld;
+			productReference = 429116EA702B85BC9522145A /* HelloWorld.app */;
+			productType = "com.apple.product-type.application";
+		};
+		7BDB1BCA88B27D47BFDD01BB /* HelloWorld Watch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E97A100036BE9E3FD545B3DE /* HelloWorld Watch configurations */;
+			buildPhases = (0BD2C3C9504C02183CBF40D1 /* HelloWorld Watch sources */, 9A7E21C5C5B653B0B2670A7A /* HelloWorld Watch resources */);
+			buildRules = ();
+			dependencies = ();
+			name = "HelloWorld Watch";
+			productName = "HelloWorld Watch";
+			productReference = B6633596FD53E703A60D0D5D /* HelloWorld Watch.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F6F4DA8D93E88A08220E03B7 /* Project */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+			};
+			buildConfigurationList = EA4CB304C2116E38EA8A7F98 /* Project configurations */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base);
+			mainGroup = 179F2225059AAC9EC2BB31FD /* Main group */;
+			productRefGroup = FE0A091FDBFB3E9C31B7A1BD /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (DB8AC1C259EB89D4A131B253 /* HelloWorld */, 7BDB1BCA88B27D47BFDD01BB /* HelloWorld Watch */);
+		};
+		9A7E21C5C5B653B0B2670A7A /* HelloWorld Watch resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (5101ECDAE85F3178572EF076 /* HelloWorld Watch font */, 8F65C998D877E2BE6EC1002A /* HelloWorld Watch font license */);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8212CC93195DB0C64DD89DB4 /* HelloWorld resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (73E673AD93E058F6B1D8B1A6 /* HelloWorld font */, 16CBF4B7CC9771CEE0D33985 /* HelloWorld font license */);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0BD2C3C9504C02183CBF40D1 /* HelloWorld Watch sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (54C9AE21EA315CE5C4513D10 /* HelloWorld Watch Swift source */);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		96D58CBA822728E8F3AA6998 /* HelloWorld sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (F4B09FCAF60048278F154CCC /* HelloWorld Swift source */);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DAD1B4C163E18312F26BC41E /* Watch target dependency */ = {
+			isa = PBXTargetDependency;
+			target = 7BDB1BCA88B27D47BFDD01BB /* HelloWorld Watch */;
+			targetProxy = 623A73FD625D269D33F77AD8 /* Watch target proxy */;
+		};
+		C4D157FE3F7EF28A0BD8195A /* HelloWorld Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "Hello World";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(CIS5120_BUNDLE_BASE)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				SUPPORTS_MACCATALYST = NO;
+			};
+			name = Debug;
+		};
+		B0E3EA8970F485AA2C3D35D8 /* HelloWorld Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "Hello World";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(CIS5120_BUNDLE_BASE)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				SUPPORTS_MACCATALYST = NO;
+			};
+			name = Release;
+		};
+		16548B19C9F8E89D7BDB6D9E /* HelloWorld Watch Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "Hello World";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(CIS5120_BUNDLE_BASE).watchkitapp";
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				TARGETED_DEVICE_FAMILY = 4;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(CIS5120_BUNDLE_BASE)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		6D474F99B8815A4F93A9A584 /* HelloWorld Watch Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "Hello World";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(CIS5120_BUNDLE_BASE).watchkitapp";
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				TARGETED_DEVICE_FAMILY = 4;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(CIS5120_BUNDLE_BASE)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		40609A412964FFB79DAE9C3A /* Project Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				SWIFT_VERSION = 5.0;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = A794A73372;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				CIS5120_BUNDLE_BASE = edu.upenn.cis5120.yimengz.helloworld;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				ENABLE_TESTABILITY = YES;
+			};
+			name = Debug;
+		};
+		24B7DFA423B1C8A2130AE03E /* Project Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				SWIFT_VERSION = 5.0;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = A794A73372;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				CIS5120_BUNDLE_BASE = edu.upenn.cis5120.yimengz.helloworld;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+			};
+			name = Release;
+		};
+		E97A100036BE9E3FD545B3DE /* HelloWorld Watch configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (16548B19C9F8E89D7BDB6D9E /* HelloWorld Watch Debug */, 6D474F99B8815A4F93A9A584 /* HelloWorld Watch Release */);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5D015755F72676EB2C5EBD63 /* HelloWorld configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (C4D157FE3F7EF28A0BD8195A /* HelloWorld Debug */, B0E3EA8970F485AA2C3D35D8 /* HelloWorld Release */);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EA4CB304C2116E38EA8A7F98 /* Project configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (40609A412964FFB79DAE9C3A /* Project Debug */, 24B7DFA423B1C8A2130AE03E /* Project Release */);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+	};
+	rootObject = F6F4DA8D93E88A08220E03B7 /* Project */;
+}
