@@ -6,13 +6,45 @@
 	objectVersion = 71;
 	objects = {
 
+/* Begin PBXTargetDependency section */
+		5C1BD1E1A3E9937BBCB7ECB4 /* Watch dependency */ = {isa = PBXTargetDependency; target = 7828CA93310335170A111D08 /* RubberBandRoutes Watch */; targetProxy = C3210B49DE58EC40F18C690B /* Watch proxy */; };
+/* End PBXTargetDependency section */
+
+/* Begin PBXContainerItemProxy section */
+		C3210B49DE58EC40F18C690B /* Watch proxy */ = {isa = PBXContainerItemProxy; containerPortal = A00000000000000000000001; proxyType = 1; remoteGlobalIDString = 7828CA93310335170A111D08; remoteInfo = "RubberBandRoutes Watch"; };
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		B303503AD0501D6A5C73C0AA /* Embed Watch Content */ = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; files = (5A1158CC268B74EAB4220C94 /* Embedded Watch app */); runOnlyForDeploymentPostprocessing = 0; dstPath = "$(CONTENTS_FOLDER_PATH)/Watch"; dstSubfolderSpec = 16; name = "Embed Watch Content"; };
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXBuildFile section */
+		17D1C377E09F5CFD1187FBDF /* Inter-Bold.ttf in Watch Resources */ = {isa = PBXBuildFile; fileRef = 461FEDA35198DCF5E99FBDCE /* Inter-Bold.ttf */; };
+		BBCA31C4D8ABEFE6943E83F7 /* Inter-ExtraBold.ttf in Watch Resources */ = {isa = PBXBuildFile; fileRef = 2A38D3695E56CEAB1C2DA3B2 /* Inter-ExtraBold.ttf */; };
+		218432020C100BAA60DCCBC5 /* Inter-Medium.ttf in Watch Resources */ = {isa = PBXBuildFile; fileRef = C12FA0E2116913B121504472 /* Inter-Medium.ttf */; };
+		810CB4441EA2AEAA1B45FE6F /* Inter-Regular.ttf in Watch Resources */ = {isa = PBXBuildFile; fileRef = 8B9B31ECAD26FE843C0083A6 /* Inter-Regular.ttf */; };
+		92F231482CFC5D0948D19B13 /* Inter-SemiBold.ttf in Watch Resources */ = {isa = PBXBuildFile; fileRef = DA02EB0094AFAFF2DC389A5E /* Inter-SemiBold.ttf */; };
+		7F25E5C176B488EE8013E3DD /* LICENSE.txt in Watch Resources */ = {isa = PBXBuildFile; fileRef = 79B82CE9B64A924266619555 /* LICENSE.txt */; };
+		5A1158CC268B74EAB4220C94 /* Embedded Watch app */ = {isa = PBXBuildFile; fileRef = DE73CC433D5EBCAF40746410 /* RubberBandRoutes Watch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy);}; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		A00000000000000000000006 /* RubberBandRoutes.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = RubberBandRoutes.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A00000000000000000000016 /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = SOURCE_ROOT; };
+		DE73CC433D5EBCAF40746410 /* RubberBandRoutes Watch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = "RubberBandRoutes Watch.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		73171B64BF70D790550F6CE8 /* Watch.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Watch.xcconfig; sourceTree = SOURCE_ROOT; };
+		461FEDA35198DCF5E99FBDCE /* Inter-Bold.ttf */ = {isa = PBXFileReference; path = "App/Fonts/Inter-Bold.ttf"; sourceTree = SOURCE_ROOT; };
+		2A38D3695E56CEAB1C2DA3B2 /* Inter-ExtraBold.ttf */ = {isa = PBXFileReference; path = "App/Fonts/Inter-ExtraBold.ttf"; sourceTree = SOURCE_ROOT; };
+		C12FA0E2116913B121504472 /* Inter-Medium.ttf */ = {isa = PBXFileReference; path = "App/Fonts/Inter-Medium.ttf"; sourceTree = SOURCE_ROOT; };
+		8B9B31ECAD26FE843C0083A6 /* Inter-Regular.ttf */ = {isa = PBXFileReference; path = "App/Fonts/Inter-Regular.ttf"; sourceTree = SOURCE_ROOT; };
+		DA02EB0094AFAFF2DC389A5E /* Inter-SemiBold.ttf */ = {isa = PBXFileReference; path = "App/Fonts/Inter-SemiBold.ttf"; sourceTree = SOURCE_ROOT; };
+		79B82CE9B64A924266619555 /* LICENSE.txt */ = {isa = PBXFileReference; path = "App/Fonts/LICENSE.txt"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		A00000000000000000000004 /* App */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = App; sourceTree = "<group>"; };
+		D91EBF5887CF9EE3C9F843D1 /* Watch */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Watch; sourceTree = "<group>"; };
+		50D0D8DD11A959484CB838E0 /* Shared */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Shared; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -30,7 +62,11 @@
 			isa = PBXGroup;
 			children = (
 				A00000000000000000000004 /* App */,
+				50D0D8DD11A959484CB838E0 /* Shared */,
 				A00000000000000000000016 /* App.xcconfig */,
+				D91EBF5887CF9EE3C9F843D1 /* Watch */,
+				73171B64BF70D790550F6CE8 /* Watch.xcconfig */,
+				072E1D902E3D716AC0BC40D4 /* Watch font resources */,
 				A00000000000000000000005 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -39,10 +75,12 @@
 			isa = PBXGroup;
 			children = (
 				A00000000000000000000006 /* RubberBandRoutes.app */,
+				DE73CC433D5EBCAF40746410 /* RubberBandRoutes Watch.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
+		072E1D902E3D716AC0BC40D4 /* Watch font resources */ = {isa = PBXGroup; children = (461FEDA35198DCF5E99FBDCE /* Inter-Bold.ttf */, 2A38D3695E56CEAB1C2DA3B2 /* Inter-ExtraBold.ttf */, C12FA0E2116913B121504472 /* Inter-Medium.ttf */, 8B9B31ECAD26FE843C0083A6 /* Inter-Regular.ttf */, DA02EB0094AFAFF2DC389A5E /* Inter-SemiBold.ttf */, 79B82CE9B64A924266619555 /* LICENSE.txt */); name = "Watch font resources"; sourceTree = "<group>"; };
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -53,19 +91,23 @@
 				A00000000000000000000007 /* Sources */,
 				A00000000000000000000008 /* Frameworks */,
 				A00000000000000000000009 /* Resources */,
+				B303503AD0501D6A5C73C0AA /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				5C1BD1E1A3E9937BBCB7ECB4 /* Watch dependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A00000000000000000000004 /* App */,
+				50D0D8DD11A959484CB838E0 /* Shared */,
 			);
 			name = RubberBandRoutes;
 			productName = RubberBandRoutes;
 			productReference = A00000000000000000000006 /* RubberBandRoutes.app */;
 			productType = "com.apple.product-type.application";
 		};
+		7828CA93310335170A111D08 /* RubberBandRoutes Watch */ = {isa = PBXNativeTarget; buildConfigurationList = A44085073C709EAC1B30A1E5 /* Watch configurations */; buildPhases = (8A68D5AF62DD02D700FBF2B4 /* Watch sources */, 31FD01D2B67F94E258F9FFDE /* Watch resources */); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (D91EBF5887CF9EE3C9F843D1 /* Watch */, 50D0D8DD11A959484CB838E0 /* Shared */); name = "RubberBandRoutes Watch"; productName = "RubberBandRoutes Watch"; productReference = DE73CC433D5EBCAF40746410 /* RubberBandRoutes Watch.app */; productType = "com.apple.product-type.application"; };
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -86,6 +128,7 @@
 			projectRoot = "";
 			targets = (
 				A00000000000000000000003 /* RubberBandRoutes */,
+				7828CA93310335170A111D08 /* RubberBandRoutes Watch */,
 			);
 		};
 /* End PBXProject section */
@@ -98,6 +141,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		31FD01D2B67F94E258F9FFDE /* Watch resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (17D1C377E09F5CFD1187FBDF /* Inter-Bold.ttf in Watch Resources */, BBCA31C4D8ABEFE6943E83F7 /* Inter-ExtraBold.ttf in Watch Resources */, 218432020C100BAA60DCCBC5 /* Inter-Medium.ttf in Watch Resources */, 810CB4441EA2AEAA1B45FE6F /* Inter-Regular.ttf in Watch Resources */, 92F231482CFC5D0948D19B13 /* Inter-SemiBold.ttf in Watch Resources */, 7F25E5C176B488EE8013E3DD /* LICENSE.txt in Watch Resources */); runOnlyForDeploymentPostprocessing = 0;  };
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -108,6 +152,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		8A68D5AF62DD02D700FBF2B4 /* Watch sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;  };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
@@ -141,6 +186,8 @@
 			};
 			name = Release;
 		};
+		F519A010017A4C6434FE0C5B /* Watch Debug */ = {isa = XCBuildConfiguration; baseConfigurationReference = 73171B64BF70D790550F6CE8 /* Watch.xcconfig */; buildSettings = {}; name = Debug; };
+		68988591A08D48115A54D44B /* Watch Release */ = {isa = XCBuildConfiguration; baseConfigurationReference = 73171B64BF70D790550F6CE8 /* Watch.xcconfig */; buildSettings = {}; name = Release; };
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -162,6 +209,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		A44085073C709EAC1B30A1E5 /* Watch configurations */ = {isa = XCConfigurationList; buildConfigurations = (F519A010017A4C6434FE0C5B /* Watch Debug */, 68988591A08D48115A54D44B /* Watch Release */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 /* End XCConfigurationList section */
 	};
 	rootObject = A00000000000000000000001 /* Project object */;

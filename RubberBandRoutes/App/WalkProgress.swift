@@ -28,7 +28,7 @@ struct ReturnRequest: Identifiable {
 /// Distance remaining on the active leg plus all subsequent legs, in walking order.
 struct WalkProgress {
     private(set) var index = 0
-    private var along = 0.0
+    private(set) var along = 0.0
     private var walkedAtMatch = 0.0
     private(set) var remaining: Double
     private(set) var request: ReturnRequest?
@@ -51,7 +51,11 @@ struct WalkProgress {
         let current = MKMapPoint(fix.coordinate)
         let end = MKMapPoint(leg.path.last ?? leg.destination)
         let after = route.legs.dropFirst(index + 1).reduce(0) { $0 + $1.meters }
-        if current.distance(to:end) <= max(10, min(22,fix.horizontalAccuracy)) {
+        // At a leg junction, retain the incoming leg long enough to issue the 15 m turn cue.
+        let next = index + 1
+        let isTurn = next < route.legs.count && WalkingTurn.direction(incoming: leg.path, outgoing: route.legs[next].path) != nil
+        let arrivalRadius = isTurn ? max(7, min(10, fix.horizontalAccuracy)) : max(10, min(22, fix.horizontalAccuracy))
+        if current.distance(to:end) <= arrivalRadius {
             index += 1
             along = 0; walkedAtMatch = walked; request = nil; roadAdjustment = nil
             remaining = after

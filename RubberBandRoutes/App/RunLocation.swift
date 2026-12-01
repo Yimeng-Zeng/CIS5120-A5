@@ -11,6 +11,7 @@ final class RunLocation: NSObject, ObservableObject, @preconcurrency CLLocationM
     @Published private(set) var meters = 0.0
     @Published private(set) var elapsed = 0.0
     @Published private(set) var activeSince: Date?
+    var onWalkFix: ((CLLocation) -> Void)?
     private var lastAccepted: CLLocation?
 
     override init() {
@@ -62,12 +63,16 @@ final class RunLocation: NSObject, ObservableObject, @preconcurrency CLLocationM
             else { tracks[tracks.count-1].append(location.coordinate) }
             lastAccepted = location
             acceptedFix = location
+            onWalkFix?(location)
         }
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
 
     func begin() {
+        manager.allowsBackgroundLocationUpdates = true
+        manager.showsBackgroundLocationIndicator = true
+        manager.pausesLocationUpdatesAutomatically = false
         tracks = []
         acceptedFix = nil
         meters = 0
@@ -84,6 +89,11 @@ final class RunLocation: NSObject, ObservableObject, @preconcurrency CLLocationM
         activeSince = nil
         lastAccepted = nil
     }
-    func stop() { pause(); manager.stopUpdatingLocation() }
+    func stop() {
+        onWalkFix = nil
+        pause()
+        manager.stopUpdatingLocation()
+        manager.allowsBackgroundLocationUpdates = false
+    }
     func seconds(at date: Date) -> Double { elapsed + (activeSince.map { date.timeIntervalSince($0) } ?? 0) }
 }

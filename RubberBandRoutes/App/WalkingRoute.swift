@@ -4,6 +4,7 @@ struct WalkingLeg {
     let destination: CLLocationCoordinate2D
     let path: [CLLocationCoordinate2D]
     let meters: Double
+    var turns: [WalkingTurn] = []
 }
 
 struct WalkingLoop {
@@ -45,7 +46,7 @@ final class WalkingDirections {
         }
         let points = route.polyline.points()
         let geometry = (0..<route.polyline.pointCount).map { points[$0].coordinate }
-        let leg = WalkingLeg(destination: to, path: geometry, meters: route.distance)
+        let leg = WalkingLeg(destination: to, path: geometry, meters: route.distance, turns: WalkingTurn.steps(on: route))
         cache[key] = leg
         return leg
     }

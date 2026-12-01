@@ -4,6 +4,9 @@ import SwiftUI
 struct CampusMapScreen: View {
     let goal: Goal
     let back: () -> Void
+    let link: CompanionLink
+    @State private var routeID = UUID()
+    @State private var proposalID: UUID?
     @StateObject private var location = RunLocation()
     @State private var planner = WalkingDirections()
     @State private var stopList: [CampusPlace] = []
@@ -29,6 +32,25 @@ struct CampusMapScreen: View {
     private var budgetLabel: String {
         let difference = goal.meters - projected
         return goal.distance(abs(difference)) + " " + goal.unit + (difference >= 0 ? " to spare" : " over")
+    }
+
+    private var wristState: WristState {
+        guard running else {
+            return WristState(mode: .ready, amount: "", detail: "\(goal.distance(displayLength)) \(goal.unit) loop")
+        }
+        if editingStretch, !busy, let proposalID {
+            let delta = max(0, progress.remaining - savedProgress.remaining)
+            let minutes = Int((delta / Goal.metersPerMile * goal.secondsPerMile / 60).rounded())
+            return WristState(mode: .proposal, band: .stretching, amount: "+\(goal.distance(delta)) \(goal.unit)",
+                              detail: "+\(minutes) min · paused", proposalID: proposalID)
+        }
+        let paused = location.activeSince == nil
+        let band: WristState.Band
+        switch bandState { case .green: band = .slack; case .yellow: band = .taut; case .red: band = .stretching }
+        let delta = goal.meters - projected
+        let cue = paused ? nil : loop.flatMap { progress.turnCue(on: $0, routeID: routeID) }
+        return WristState(mode: paused ? .paused : .walking, band: band, amount: goal.distance(abs(delta)),
+                          detail: goal.unit + (delta >= 0 ? " to spare" : " over"), cue: cue)
     }
 
     var body: some View {
@@ -67,6 +89,7 @@ struct CampusMapScreen: View {
                         .font(.inter(15,"SemiBold")).padding(.horizontal,20).frame(height:50).background(.white,in:Capsule())
                 }.foregroundStyle(Color.ink).padding(.horizontal,24).padding(.top,8)
             }
+            .onChange(of: wristState, initial: true) { _, state in link.publish(state) }
             .task { location.locate() }
             .task(id:requestID) { await updateRoute() }
             .onReceive(location.$fix) { fix in
@@ -76,20 +99,7 @@ struct CampusMapScreen: View {
                 setOrigin(fix.coordinate)
                 requestID += 1
             }
-            .onReceive(location.$acceptedFix) { fix in
-                guard running, !editingStretch, let fix, let loop else { return }
-                progress.advance(fix, walked:location.meters, on:loop)
-                for place in stopList where MKMapPoint(place.coordinate).distance(to:MKMapPoint(fix.coordinate)) < 25 {
-                    visitedStops.insert(place.id)
-                }
-            }
-            .task(id:progress.request?.id) {
-                guard let sample = progress.request else { return }
-                if let leg = try? await planner.leg(from:sample.from,to:sample.destination), !Task.isCancelled {
-                    progress.applyRoadDistance(leg.meters,for:sample)
-                }
-            }
-            .onDisappear { location.stop() }
+            .onDisappear { link.onChoice = nil; location.stop() }
             .alert("Route unavailable", isPresented: Binding(get:{ running && failure != nil },set:{ if !$0 { failure=nil } })) {
                 Button("OK") { failure=nil }
             } message: { Text(failure ?? "") }
@@ -149,6 +159,7 @@ struct CampusMapScreen: View {
     }
     private func prepareEdit() {
         if running {
+            proposalID = UUID()
             savedProgress = progress
             savedLoop = loop; savedStops = stopList; savedVertices = vertices
             pausedBeforeEdit = location.activeSince == nil
@@ -159,11 +170,14 @@ struct CampusMapScreen: View {
         guard let original = savedLoop else { return }
         progress = savedProgress
         loop = original; vertices = savedVertices; stopList = savedStops
+        proposalID = nil
         savedLoop = nil
         if !pausedBeforeEdit { location.resume() }
     }
     private func keep() {
-        guard !busy else { return }
+        guard !busy, let proposalID else { return }
+        routeID = proposalID
+        self.proposalID = nil
         savedLoop = nil
         if !pausedBeforeEdit { location.resume() }
     }
@@ -183,12 +197,38 @@ struct CampusMapScreen: View {
         }
     }
 
+    private func record(_ fix: CLLocation) {
+        guard running, !editingStretch, let loop else { return }
+        let oldRequest = progress.request?.id
+        progress.advance(fix, walked: location.meters, on: loop)
+        for place in stopList where MKMapPoint(place.coordinate).distance(to: MKMapPoint(fix.coordinate)) < 25 {
+            visitedStops.insert(place.id)
+        }
+        link.publish(wristState)
+        if let sample = progress.request, sample.id != oldRequest {
+            Task { @MainActor in
+                guard let leg = try? await planner.leg(from: sample.from, to: sample.destination),
+                      progress.request?.id == sample.id, running, !editingStretch else { return }
+                progress.applyRoadDistance(leg.meters, for: sample)
+                link.publish(wristState)
+            }
+        }
+    }
+
     private func startWalk() {
         guard let loop else { return }
         progress = WalkProgress(remaining:loop.meters)
         visitedStops = []
         running = true
+        link.onChoice = { id, choice in
+            guard !busy, editingStretch, proposalID == id else { return }
+            if choice == .keep { keep() } else { undo() }
+            link.publish(wristState)
+        }
+        location.onWalkFix = record
         location.begin()
+        link.publish(wristState)
+        link.openWatchForWalk()
     }
 
     private func setOrigin(_ coordinate: CLLocationCoordinate2D) {
