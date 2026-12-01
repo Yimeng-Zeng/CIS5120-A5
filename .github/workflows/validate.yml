@@ -17,6 +17,7 @@ jobs:
       - run: swift test
   simulator-builds:
     runs-on: macos-15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Build Hello World with embedded Watch app
@@ -24,14 +25,16 @@ jobs:
           xcodebuild -project HelloWorld/HelloWorld.xcodeproj -scheme HelloWorld
           -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/HelloWorldBuild
           CODE_SIGNING_ALLOWED=NO build
-      - name: Capture Hello World and style guide on both simulators
-        run: python3 scripts/capture-simulators.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: simulator-screenshots
-          path: simulator-screenshots
       - name: Build Routes with embedded Watch app
         run: >-
           xcodebuild -project RubberBandRoutes/RubberBandRoutes.xcodeproj -scheme RubberBandRoutes
           -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/RoutesBuild
           CODE_SIGNING_ALLOWED=NO build
+      - name: Capture Hello World and style guide on both simulators
+        timeout-minutes: 8
+        run: python3 scripts/capture-simulators.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator-screenshots
+          path: simulator-screenshots

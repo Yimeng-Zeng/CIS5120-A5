@@ -80,7 +80,6 @@ private struct WristFace: View {
             }
         }
         .foregroundStyle(Color.ink)
-        .toolbar(.hidden, for: .automatic)
         }
 
     }

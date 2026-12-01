@@ -6,7 +6,8 @@ import subprocess
 import time
 
 def run(*args):
-    return subprocess.check_output(args, text=True)
+    print(" ".join(args), flush=True)
+    return subprocess.check_output(args, text=True, timeout=180)
 
 inventory = json.loads(run("xcrun", "simctl", "list", "devices", "available", "--json"))["devices"]
 devices = [item for group in inventory.values() for item in group]
