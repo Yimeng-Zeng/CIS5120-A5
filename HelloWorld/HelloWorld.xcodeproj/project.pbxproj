@@ -4,6 +4,24 @@
 	classes = {};
 	objectVersion = 56;
 	objects = {
+6705F2874CA41635A7E98867 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../RubberBandRoutes/Shared/Appearance.swift"; sourceTree = SOURCE_ROOT; };
+E4F1DEF5512757AE97F98E68 = {isa = PBXBuildFile; fileRef = 6705F2874CA41635A7E98867; };
+940D2416E36671A8DB89EFA7 = {isa = PBXBuildFile; fileRef = 6705F2874CA41635A7E98867; };
+71525DEFAF66EEAEA12F2B98 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../RubberBandRoutes/Shared/StyleGuideView.swift"; sourceTree = SOURCE_ROOT; };
+F7D018FFECBA118B761FCFAF = {isa = PBXBuildFile; fileRef = 71525DEFAF66EEAEA12F2B98; };
+846EB6957A4945462D9F3A83 = {isa = PBXBuildFile; fileRef = 71525DEFAF66EEAEA12F2B98; };
+4A0145A1A60A06330F96DB29 = {isa = PBXFileReference; lastKnownFileType = file; path = "../RubberBandRoutes/App/Fonts/Inter-Regular.ttf"; sourceTree = SOURCE_ROOT; };
+7DC9689721C535FB2900734C = {isa = PBXBuildFile; fileRef = 4A0145A1A60A06330F96DB29; };
+7D197C25744D79791815A8B1 = {isa = PBXBuildFile; fileRef = 4A0145A1A60A06330F96DB29; };
+D0B72F9699D2D22DD4EAE508 = {isa = PBXFileReference; lastKnownFileType = file; path = "../RubberBandRoutes/App/Fonts/Inter-Medium.ttf"; sourceTree = SOURCE_ROOT; };
+581C255935B96A64CA7C7F64 = {isa = PBXBuildFile; fileRef = D0B72F9699D2D22DD4EAE508; };
+B19A100CD96E8DA18BE20C62 = {isa = PBXBuildFile; fileRef = D0B72F9699D2D22DD4EAE508; };
+C0A44D59D4E50ED26471646F = {isa = PBXFileReference; lastKnownFileType = file; path = "../RubberBandRoutes/App/Fonts/Inter-SemiBold.ttf"; sourceTree = SOURCE_ROOT; };
+37206B978B8F0D4336F59371 = {isa = PBXBuildFile; fileRef = C0A44D59D4E50ED26471646F; };
+F829E7A526899AA5D6360F6B = {isa = PBXBuildFile; fileRef = C0A44D59D4E50ED26471646F; };
+8B337248B3D8035C87E21537 = {isa = PBXFileReference; lastKnownFileType = file; path = "../RubberBandRoutes/App/Fonts/Inter-Bold.ttf"; sourceTree = SOURCE_ROOT; };
+E6EAFC6A00EAD8310D8EE41A = {isa = PBXBuildFile; fileRef = 8B337248B3D8035C87E21537; };
+2F4EB5A55F79E7B87337ACA1 = {isa = PBXBuildFile; fileRef = 8B337248B3D8035C87E21537; };
 		5A1158CC268B74EAB4220C94 /* Embedded Watch app */ = {
 			isa = PBXBuildFile;
 			fileRef = B6633596FD53E703A60D0D5D /* HelloWorld Watch.app */;
@@ -85,7 +103,7 @@
 		};
 		FFE688A5014306635CD935F7 /* Fonts */ = {
 			isa = PBXGroup;
-			children = (2A38D3695E56CEAB1C2DA3B2 /* Inter-ExtraBold.ttf */, 79B82CE9B64A924266619555 /* LICENSE.txt */);
+			children = (2A38D3695E56CEAB1C2DA3B2 /* Inter-ExtraBold.ttf */, 79B82CE9B64A924266619555 /* LICENSE.txt */, 4A0145A1A60A06330F96DB29, D0B72F9699D2D22DD4EAE508, C0A44D59D4E50ED26471646F, 8B337248B3D8035C87E21537);
 			path = Fonts;
 			sourceTree = "<group>";
 		};
@@ -101,7 +119,7 @@
 		};
 		50D0D8DD11A959484CB838E0 /* Shared */ = {
 			isa = PBXGroup;
-			children = (FE912DB86B17F85030E0C677 /* HelloWorldApp.swift */);
+			children = (FE912DB86B17F85030E0C677 /* HelloWorldApp.swift */, 6705F2874CA41635A7E98867, 71525DEFAF66EEAEA12F2B98);
 			path = Shared;
 			sourceTree = "<group>";
 		};
@@ -146,25 +164,25 @@
 		9A7E21C5C5B653B0B2670A7A /* HelloWorld Watch resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (5101ECDAE85F3178572EF076 /* HelloWorld Watch font */, 8F65C998D877E2BE6EC1002A /* HelloWorld Watch font license */);
+			files = (5101ECDAE85F3178572EF076 /* HelloWorld Watch font */, 8F65C998D877E2BE6EC1002A /* HelloWorld Watch font license */, 7D197C25744D79791815A8B1, B19A100CD96E8DA18BE20C62, F829E7A526899AA5D6360F6B, 2F4EB5A55F79E7B87337ACA1);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		8212CC93195DB0C64DD89DB4 /* HelloWorld resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (73E673AD93E058F6B1D8B1A6 /* HelloWorld font */, 16CBF4B7CC9771CEE0D33985 /* HelloWorld font license */);
+			files = (73E673AD93E058F6B1D8B1A6 /* HelloWorld font */, 16CBF4B7CC9771CEE0D33985 /* HelloWorld font license */, 7DC9689721C535FB2900734C, 581C255935B96A64CA7C7F64, 37206B978B8F0D4336F59371, E6EAFC6A00EAD8310D8EE41A);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		0BD2C3C9504C02183CBF40D1 /* HelloWorld Watch sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (54C9AE21EA315CE5C4513D10 /* HelloWorld Watch Swift source */);
+			files = (54C9AE21EA315CE5C4513D10 /* HelloWorld Watch Swift source */, 940D2416E36671A8DB89EFA7, 846EB6957A4945462D9F3A83);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		96D58CBA822728E8F3AA6998 /* HelloWorld sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (F4B09FCAF60048278F154CCC /* HelloWorld Swift source */);
+			files = (F4B09FCAF60048278F154CCC /* HelloWorld Swift source */, E4F1DEF5512757AE97F98E68, F7D018FFECBA118B761FCFAF);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		DAD1B4C163E18312F26BC41E /* Watch target dependency */ = {

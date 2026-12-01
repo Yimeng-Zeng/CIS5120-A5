@@ -12,6 +12,7 @@ struct RunSheet: View {
     let togglePause: () -> Void
     let undo: () -> Void
     let keep: () -> Void
+    let finish: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
@@ -33,7 +34,10 @@ struct RunSheet: View {
                     PillAction(title:"Keep",action:keep)
                 }.padding(.top,24)
             } else {
-                PillAction(title:paused ? "Resume" : "Pause",action:togglePause).padding(.top,24)
+                HStack(spacing: 12) {
+                    PillAction(title:paused ? "Resume" : "Pause",action:togglePause)
+                    PillAction(title:"Finish",outlined:true,action:finish)
+                }.padding(.top,24)
             }
         }.padding(.horizontal,24).padding(.bottom,12).foregroundStyle(Color.ink)
         .background(.white,in:UnevenRoundedRectangle(topLeadingRadius:24,topTrailingRadius:24))

@@ -21,18 +21,19 @@ final class WatchWalk: NSObject, ObservableObject, HKWorkoutSessionDelegate {
 
     private func apply(_ update: WristUpdate) {
         latest = update
-        if update.state.mode == .ready {
+        if update.state.mode == .ready || update.state.mode == .finished {
             workout?.end()
             workout = nil
             attempted = false
             played.removeAll()
             return
         }
-        if workout == nil, !requesting, !attempted, abs(update.date.timeIntervalSinceNow) < 30 {
+        if workout == nil, !requesting, !attempted, update.isFresh(at: Date()) {
             authorizeAndStart()
         }
         alignWorkout()
-        guard let cue = update.state.cue, let cueDate = update.cueDate, abs(cueDate.timeIntervalSinceNow) < 12,
+        guard let cue = update.state.cue, let cueDate = update.cueDate, (0...12).contains(Date().timeIntervalSince(cueDate)),
+              preference.allows(cue.stage),
               workout?.state == .running || WKApplication.shared().applicationState == .active,
               played.insert(cue.eventID).inserted else { return }
         let type: WKHapticType = cue.direction == .left ? .click : .directionUp
@@ -40,11 +41,20 @@ final class WatchWalk: NSObject, ObservableObject, HKWorkoutSessionDelegate {
         if cue.stage == .immediate || update.state.band == .stretching {
             let delay = cue.direction == .left ? 0.32 : 0.85
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
-                guard let self, self.latest?.state.cue == cue,
+                guard let self, self.latest?.state.cue == cue, self.preference.allows(cue.stage),
                       self.workout?.state == .running || WKApplication.shared().applicationState == .active else { return }
                 WKInterfaceDevice.current().play(type)
             }
         }
+    }
+
+    private var preference: HapticPreference {
+        HapticPreference(rawValue: UserDefaults.standard.string(forKey: HapticPreference.storageKey) ?? "all") ?? .all
+    }
+
+    func preview(_ direction: TurnDirection) {
+        // Previews are explicit user actions and work even with autonomous cues off.
+        WKInterfaceDevice.current().play(direction == .left ? .click : .directionUp)
     }
 
     private func authorizeAndStart() {
@@ -56,7 +66,7 @@ final class WatchWalk: NSObject, ObservableObject, HKWorkoutSessionDelegate {
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.requesting = false
-                guard let state = self.latest?.state, state.mode != .ready else { return }
+                guard let state = self.latest?.state, state.mode != .ready, state.mode != .finished else { return }
                 guard self.health.authorizationStatus(for: type) == .sharingAuthorized else {
                     self.workoutIssue = "Allow Workouts in Health permissions for wrist-down turn cues."
                     return

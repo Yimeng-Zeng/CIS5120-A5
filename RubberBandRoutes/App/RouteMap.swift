@@ -11,6 +11,7 @@ struct RouteMap: UIViewRepresentable {
     let start: CLLocationCoordinate2D?
     let following: Bool
     let editable: Bool
+    let area: DemoArea
     let pin: (CampusPlace) -> Void
     let reshape: (CLLocationCoordinate2D) -> Void
 
@@ -24,7 +25,7 @@ struct RouteMap: UIViewRepresentable {
         map.isPitchEnabled = false
         map.showsCompass = false
         map.delegate = context.coordinator
-        map.setRegion(Campus.region, animated: false)
+        map.setRegion(area.region, animated: false)
         context.coordinator.installGestures(on: map)
         return map
     }
@@ -96,7 +97,7 @@ struct RouteMap: UIViewRepresentable {
         private func addPoint(_ gesture: UIGestureRecognizer) {
             guard let map = gesture.view as? MKMapView, model.editable else { return }
             let coordinate = map.convert(gesture.location(in:map),toCoordinateFrom:map)
-            if Campus.contains(coordinate) || model.start.map({ !Campus.contains($0) }) == true {
+            if DemoArea.allCases.contains(where: { $0.contains(coordinate) }) || model.start.map({ !Campus.contains($0) }) == true {
                 model.reshape(coordinate)
             }
         }
@@ -104,7 +105,9 @@ struct RouteMap: UIViewRepresentable {
         func update(_ new: RouteMap, on map: MKMapView) {
             let old = model
             model = new
-            if new.following, let fix = new.livePoint {
+            if new.area != old.area {
+                map.setRegion(new.area.region, animated: true)
+            } else if new.following, let fix = new.livePoint {
                 if !old.following || old.livePoint?.latitude != fix.latitude || old.livePoint?.longitude != fix.longitude {
                     map.setCenter(fix, animated: old.following)
                 }

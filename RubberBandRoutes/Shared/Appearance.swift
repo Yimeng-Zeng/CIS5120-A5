@@ -21,6 +21,6 @@ extension Color {
 
 extension Font {
     static func inter(_ size: CGFloat, _ weight: String = "Regular") -> Font {
-        .custom("Inter-" + weight, fixedSize: size)
+        .custom("Inter-" + weight, size: size, relativeTo: .body)
     }
 }

@@ -11,6 +11,7 @@ final class RunLocation: NSObject, ObservableObject, @preconcurrency CLLocationM
     @Published private(set) var meters = 0.0
     @Published private(set) var elapsed = 0.0
     @Published private(set) var activeSince: Date?
+    @Published private(set) var issue: String?
     var onWalkFix: ((CLLocation) -> Void)?
     private var lastAccepted: CLLocation?
 
@@ -33,18 +34,22 @@ final class RunLocation: NSObject, ObservableObject, @preconcurrency CLLocationM
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         switch manager.authorizationStatus {
         case .authorizedWhenInUse, .authorizedAlways:
+            issue = nil
             locationHint = manager.accuracyAuthorization == .reducedAccuracy
                 ? "Enable Precise Location in Settings to place your start." : "Finding your current location…"
             manager.startUpdatingLocation()
         case .denied, .restricted:
             fix = nil
+            pause()
             locationHint = "Allow location in Settings to use your position as the start and finish."
+            issue = locationHint
         default: break
         }
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         for location in locations where (0...50).contains(location.horizontalAccuracy) && abs(location.timestamp.timeIntervalSinceNow) < 15 {
+            issue = nil
             fix = location
             guard let activeSince, location.timestamp >= activeSince, location.horizontalAccuracy <= 25 else { continue }
             if let prior = lastAccepted {
@@ -67,7 +72,16 @@ final class RunLocation: NSObject, ObservableObject, @preconcurrency CLLocationM
         }
     }
 
-    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        if let error = error as? CLError, error.code == .denied {
+            fix = nil
+            pause()
+            issue = "Location permission is unavailable. Open Settings to allow access."
+        } else {
+            issue = "GPS is temporarily unavailable. Move outdoors and retry location."
+        }
+        locationHint = issue ?? "Finding your current location…"
+    }
 
     func begin() {
         manager.allowsBackgroundLocationUpdates = true

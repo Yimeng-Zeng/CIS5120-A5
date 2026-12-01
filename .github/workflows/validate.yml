@@ -1,0 +1,37 @@
+name: Validate iPhone and Watch
+
+on:
+  push:
+    branches: [main, 'sandy/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync-tests:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+  simulator-builds:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Hello World with embedded Watch app
+        run: >-
+          xcodebuild -project HelloWorld/HelloWorld.xcodeproj -scheme HelloWorld
+          -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/HelloWorldBuild
+          CODE_SIGNING_ALLOWED=NO build
+      - name: Capture Hello World and style guide on both simulators
+        run: python3 scripts/capture-simulators.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simulator-screenshots
+          path: simulator-screenshots
+      - name: Build Routes with embedded Watch app
+        run: >-
+          xcodebuild -project RubberBandRoutes/RubberBandRoutes.xcodeproj -scheme RubberBandRoutes
+          -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/RoutesBuild
+          CODE_SIGNING_ALLOWED=NO build

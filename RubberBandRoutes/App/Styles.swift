@@ -58,6 +58,7 @@ struct Goal {
 }
 
 struct SetupScreen: View {
+    @State private var showStyles = false
     @Binding var goal: Goal
     let openMap: () -> Void
     var body: some View {
@@ -65,6 +66,7 @@ struct SetupScreen: View {
             ScrollView {
                 VStack(spacing: 0) {
                     Text("Rubber Band Routes").font(.inter(22, "Bold")).tracking(-0.22).padding(.top, 18)
+                    Button("Hello styles") { showStyles = true }.font(.inter(13)).padding(.top, 8)
                     segments(["Distance", "Time"], selected: goal.timeMode ? 1 : 0, width: 234, height: 42) {
                         goal.timeMode = $0 == 1
                     }.padding(.top, 32)
@@ -102,6 +104,9 @@ struct SetupScreen: View {
             }.scrollBounceBehavior(.basedOnSize)
             PillAction(title: "Throw the band", action: openMap).padding(.vertical, 12)
         }.padding(.horizontal, 24).foregroundStyle(Color.ink).background(Color.canvas.ignoresSafeArea())
+        .sheet(isPresented: $showStyles) {
+            NavigationStack { StyleGuideView().toolbar { Button("Done") { showStyles = false } } }
+        }
     }
 
     private func adjust(_ direction: Double) {

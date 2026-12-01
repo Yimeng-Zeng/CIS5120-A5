@@ -70,6 +70,7 @@ extension WalkingDirections {
                 let u = CGPoint(x:cos(heading), y:sin(heading))
                 let v = CGPoint(x:-u.y, y:u.x)
                 let sign: Double = chord < 1 || heading == direction ? 1 : -1
+                // chord is already measured in meters; convert it to map points once.
                 let halfWidth = max(radius * 0.50, chord * scale / 4)
                 let a = MKMapPoint(x:midpoint.x - sign*u.x*halfWidth + v.x*radius,
                                    y:midpoint.y - sign*u.y*halfWidth + v.y*radius)
