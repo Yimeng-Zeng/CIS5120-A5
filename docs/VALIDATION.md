@@ -31,4 +31,4 @@ The authoring Mac has no Xcode installation; local `swift test` also encounters 
 | Finish | Confirmation shown; GPS and Watch workout end; summary matches distance/time/trace |
 | Network unavailable | Existing route remains visible; new directions fail with Retry |
 
-Record device/OS, scenario, observed result, and date after executing checks. No interviews, usability sessions, physical-device runs, or measured experience improvements are claimed in the portfolio.
+Record device/OS, scenario, observed result, and date after executing checks. Sandy reports personal use and informal conversations with other runners; those are distinct from device acceptance testing of this PR. No measured experience improvements or completed paired-device runs are claimed.
