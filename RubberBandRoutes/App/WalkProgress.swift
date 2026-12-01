@@ -32,9 +32,8 @@ struct WalkProgress {
     private var walkedAtMatch = 0.0
     private(set) var remaining: Double
     private(set) var request: ReturnRequest?
-    private var roadAdjustment: Double?
-    private var direct = 0.0
-    private var suffix = 0.0
+    private var nextVertex = 0
+    private var projection: CLLocationCoordinate2D?
 
     init(remaining: Double = 0, walked: Double = 0) {
         self.remaining = remaining
@@ -57,7 +56,8 @@ struct WalkProgress {
         let arrivalRadius = isTurn ? max(7, min(10, fix.horizontalAccuracy)) : max(10, min(22, fix.horizontalAccuracy))
         if current.distance(to:end) <= arrivalRadius {
             index += 1
-            along = 0; walkedAtMatch = walked; request = nil; roadAdjustment = nil
+            along = 0; walkedAtMatch = walked; request = nil
+            nextVertex = 0; projection = nil
             remaining = after
             return
         }
@@ -67,20 +67,33 @@ struct WalkProgress {
         let limit = along + max(0, walked - walkedAtMatch) + 35
         let match = leg.match(current, before:limit, after:max(0, along - 25))
         if let match, match.gap <= max(18, fix.horizontalAccuracy + 8) {
-            along = max(along, match.along)
+            if match.along >= along {
+                along = match.along
+                nextVertex = match.nextVertex
+                projection = match.point.coordinate
+            }
             walkedAtMatch = walked
             remaining = max(0,leg.meters - along) + after
-            request = nil; roadAdjustment = nil
+            request = nil
         } else {
             estimateReturn(from: fix, to: leg.destination, following:after)
         }
     }
 
-    private mutating func estimateReturn(from fix: CLLocation, to destination: CLLocationCoordinate2D, following: Double) {
-        direct = MKMapPoint(fix.coordinate).distance(to:MKMapPoint(destination))
-        suffix = following
-        remaining = direct + (roadAdjustment ?? 0) + following
-        if direct < 10 { request = nil; roadAdjustment = nil; remaining = following; return }
+    /// Trim completed legs and the covered portion of the active leg from the preview line.
+    func remainingPath(on route: WalkingLoop, from current: CLLocationCoordinate2D?) -> [CLLocationCoordinate2D] {
+        guard request == nil, index < route.legs.count else { return [] }
+        var points = [current, projection].compactMap { $0 }
+        points.append(contentsOf: route.legs[index].path.dropFirst(nextVertex))
+        for leg in route.legs.dropFirst(index + 1) { points.append(contentsOf: leg.path) }
+        return points
+    }
+
+    private mutating func estimateReturn(from fix: CLLocation, to destination: CLLocationCoordinate2D,
+                                         following: Double) {
+        let direct = MKMapPoint(fix.coordinate).distance(to: MKMapPoint(destination))
+        remaining = direct + following
+        if direct < 10 { request = nil; remaining = following; return }
         if let request {
             let movement = MKMapPoint(fix.coordinate).distance(to:MKMapPoint(request.from))
             let age = fix.timestamp.timeIntervalSince(request.date)
@@ -89,22 +102,36 @@ struct WalkProgress {
         request = ReturnRequest(from:fix.coordinate,destination:destination,date:fix.timestamp)
     }
 
-    mutating func applyRoadDistance(_ distance: Double, for sample: ReturnRequest) {
-        guard request?.id == sample.id else { return }
-        let straight = MKMapPoint(sample.from).distance(to:MKMapPoint(sample.destination))
-        roadAdjustment = max(0,distance - straight)
-        remaining = direct + (roadAdjustment ?? 0) + suffix
+    /// Keep every later leg, including the original finish. Validate a late response against
+    /// the latest accepted fix before exposing its geometry, budget and turns together.
+    mutating func rerouted(with leg: WalkingLeg, for sample: ReturnRequest, on route: WalkingLoop,
+                           latest: CLLocation, walked: Double, departureMeters: Double) -> WalkingLoop? {
+        guard request?.id == sample.id else { return nil }
+        let replacement = WalkingLoop(legs: [leg] + route.legs.dropFirst(index + 1))
+        var updated = WalkProgress(remaining: replacement.meters, walked: departureMeters)
+        updated.advance(latest, walked: walked, on: replacement)
+        guard updated.request == nil else { return nil }
+        self = updated
+        return replacement
     }
+
+}
+
+private struct RouteMatch {
+    let along: Double
+    let gap: Double
+    let nextVertex: Int
+    let point: MKMapPoint
 }
 
 private extension WalkingLeg {
-    func match(_ location: MKMapPoint, before limit: Double, after lower: Double) -> (along: Double,gap: Double)? {
+    func match(_ location: MKMapPoint, before limit: Double, after lower: Double) -> RouteMatch? {
         let points = path.map(MKMapPoint.init)
         let lengths = zip(points,points.dropFirst()).map { $0.distance(to:$1) }
         let total = lengths.reduce(0,+)
         guard total > 0 else { return nil }
         var offset = 0.0
-        var best: (along: Double,gap: Double)?
+        var best: RouteMatch?
         for (i,length) in lengths.enumerated() {
             let a = points[i], b = points[i+1]
             let dx = b.x-a.x, dy = b.y-a.y
@@ -114,8 +141,11 @@ private extension WalkingLeg {
             let position = (offset + length*t) * meters/total
             offset += length
             if position < lower || position > limit { continue }
-            let gap = location.distance(to:MKMapPoint(x:a.x+t*dx,y:a.y+t*dy))
-            if gap < (best?.gap ?? .infinity) { best = (position,gap) }
+            let point = MKMapPoint(x: a.x + t*dx, y: a.y + t*dy)
+            let gap = location.distance(to: point)
+            if gap < (best?.gap ?? .infinity) {
+                best = RouteMatch(along: position, gap: gap, nextVertex: i + 1, point: point)
+            }
         }
         return best
     }

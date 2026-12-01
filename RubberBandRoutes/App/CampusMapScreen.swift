@@ -8,6 +8,7 @@ struct CampusMapScreen: View {
     @State private var routeID = UUID()
     @State private var proposalID: UUID?
     @StateObject private var location = RunLocation()
+    @State private var rerouteTask: Task<Void, Never>?
     @State private var planner = WalkingDirections()
     @State private var stopList: [CampusPlace] = []
     @State private var vertices: [CLLocationCoordinate2D] = []
@@ -53,9 +54,17 @@ struct CampusMapScreen: View {
                           detail: goal.unit + (delta >= 0 ? " to spare" : " over"), cue: cue)
     }
 
+    private var mapPosition: CLLocationCoordinate2D? {
+        running ? (location.tracks.last?.last ?? startPoint) : location.fix?.coordinate
+    }
+    private var remainingPath: [CLLocationCoordinate2D] {
+        guard let loop else { return [] }
+        return running ? progress.remainingPath(on: loop, from: mapPosition) : loop.path
+    }
+
     var body: some View {
-        RouteMap(path: loop?.path ?? [], traces: running ? location.tracks : [], walking: running, bandColor: bandState.color,
-                 stops: stopList, livePoint: location.fix?.coordinate, start: startPoint,
+        RouteMap(path: remainingPath, traces: running ? location.tracks : [], walking: running, bandColor: bandState.color,
+                 stops: stopList, livePoint: mapPosition, start: startPoint,
                  following: running && location.activeSince != nil, editable: !busy && !editingStretch, pin: toggle, reshape: reshape)
             .ignoresSafeArea(edges:.top)
             .safeAreaInset(edge: .bottom,spacing:0) {
@@ -99,7 +108,7 @@ struct CampusMapScreen: View {
                 setOrigin(fix.coordinate)
                 requestID += 1
             }
-            .onDisappear { link.onChoice = nil; location.stop() }
+            .onDisappear { cancelReroute(); link.onChoice = nil; location.stop() }
             .alert("Route unavailable", isPresented: Binding(get:{ running && failure != nil },set:{ if !$0 { failure=nil } })) {
                 Button("OK") { failure=nil }
             } message: { Text(failure ?? "") }
@@ -159,6 +168,7 @@ struct CampusMapScreen: View {
     }
     private func prepareEdit() {
         if running {
+            cancelReroute()
             proposalID = UUID()
             savedProgress = progress
             savedLoop = loop; savedStops = stopList; savedVertices = vertices
@@ -182,7 +192,12 @@ struct CampusMapScreen: View {
         if !pausedBeforeEdit { location.resume() }
     }
     private func pause() {
-        if location.activeSince == nil { location.resume() } else { location.pause() }
+        if location.activeSince == nil {
+            location.resume()
+        } else {
+            cancelReroute()
+            location.pause()
+        }
     }
     private func begin() {
         guard loop != nil, !busy, let fix = location.fix else { return }
@@ -205,12 +220,37 @@ struct CampusMapScreen: View {
             visitedStops.insert(place.id)
         }
         link.publish(wristState)
-        if let sample = progress.request, sample.id != oldRequest {
-            Task { @MainActor in
-                guard let leg = try? await planner.leg(from: sample.from, to: sample.destination),
-                      progress.request?.id == sample.id, running, !editingStretch else { return }
-                progress.applyRoadDistance(leg.meters, for: sample)
-                link.publish(wristState)
+        guard progress.request?.id != oldRequest || (progress.request != nil && rerouteTask == nil) else { return }
+        cancelReroute()
+        if let sample = progress.request { reroute(from: sample, on: loop) }
+    }
+
+    private func cancelReroute() {
+        rerouteTask?.cancel()
+        rerouteTask = nil
+    }
+
+    private func reroute(from sample: ReturnRequest, on original: WalkingLoop) {
+        rerouteTask = Task { @MainActor in
+            var delay = 15
+            while !Task.isCancelled, progress.request?.id == sample.id, location.activeSince != nil, !editingStretch {
+                // A failed request may be retried after the walker has moved.
+                guard let departure = location.acceptedFix else { return }
+                let departureMeters = location.meters
+                if let leg = try? await planner.leg(from: departure.coordinate, to: sample.destination),
+                   !Task.isCancelled, let latest = location.acceptedFix, progress.request?.id == sample.id,
+                   location.activeSince != nil, !editingStretch {
+                    if let updated = progress.rerouted(with: leg, for: sample, on: original,
+                                                       latest: latest, walked: location.meters,
+                                                       departureMeters: departureMeters) {
+                        loop = updated
+                        routeID = UUID()
+                        link.publish(wristState)
+                        return
+                    }
+                }
+                do { try await Task.sleep(for: .seconds(delay)) } catch { return }
+                delay = min(60, delay * 2)
             }
         }
     }
