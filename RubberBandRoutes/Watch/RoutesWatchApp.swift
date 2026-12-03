@@ -14,12 +14,19 @@ struct RoutesWatchApp: App {
 
 private struct WorkoutFace: View {
     @ObservedObject var walk: WatchWalk
+    @ObservedObject private var link: CompanionLink
+
+    init(walk: WatchWalk) {
+        self.walk = walk
+        self.link = walk.link
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                WristFace(link: walk.link)
-                if let route = walk.link.update?.route {
-                    NavigationLink("Route overview") { WatchRouteView(route: route, link: walk.link) }
+                WristFace(link: link)
+                if link.update?.route != nil {
+                    NavigationLink("Route overview") { WatchRouteView(link: link) }
                 }
                 NavigationLink("Haptic settings") { HapticSettings(walk: walk) }
                 NavigationLink("Hello styles") { StyleGuideView() }
@@ -121,9 +128,10 @@ private struct WristFace: View {
 }
 
 private struct WatchRouteView: View {
-    let route: SyncedRoute
     @ObservedObject var link: CompanionLink
     var body: some View {
+        Group {
+        if let route = link.update?.route {
         VStack {
             Map {
                 MapPolyline(coordinates: route.points.map(\.coordinate))
@@ -141,6 +149,11 @@ private struct WatchRouteView: View {
                 }
             }
             Text("Route overview · position from iPhone").font(.inter(11))
+        }
+        } else {
+            Text("Plan a loop on iPhone to see its overview here.")
+                .font(.inter(15)).multilineTextAlignment(.center).padding()
+        }
         }.navigationTitle("Your loop")
     }
 }
