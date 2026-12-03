@@ -1,0 +1,25 @@
+name: Capture actual app screens
+on:
+  push:
+    branches: [sandy/demo-capture]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  app-screenshots:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build actual iPhone app and Watch companion
+        run: >-
+          xcodebuild -project RubberBandRoutes/RubberBandRoutes.xcodeproj -scheme RubberBandRoutes
+          -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/RoutesBuild
+          CODE_SIGNING_ALLOWED=NO build
+      - name: Capture setup, campus map, place browser, and city map
+        run: python3 scripts/capture-app-screens.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-app-screenshots
+          path: app-screenshots

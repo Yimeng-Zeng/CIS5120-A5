@@ -5,8 +5,8 @@ struct CampusMapScreen: View {
     let goal: Goal
     let back: () -> Void
     @ObservedObject var link: CompanionLink
-    @State private var area = DemoArea.campus
-    @State private var showPlaces = false
+    @State private var area = ProcessInfo.processInfo.arguments.contains("--capture-city") ? DemoArea.centerCity : DemoArea.campus
+    @State private var showPlaces = ProcessInfo.processInfo.arguments.contains("--capture-places")
     @State private var showHelp = false
     @State private var showFinish = false
     @State private var finished = false

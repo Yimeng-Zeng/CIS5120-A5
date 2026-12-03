@@ -3,7 +3,7 @@ import SwiftUI
 struct PhoneFlow: View {
     @StateObject private var link = CompanionLink()
     @State private var goal = Goal()
-    @State private var planning = false
+    @State private var planning = ProcessInfo.processInfo.arguments.contains("--capture-map")
     var body: some View {
         if planning {
             CampusMapScreen(goal: goal, back: { planning = false }, link: link)
