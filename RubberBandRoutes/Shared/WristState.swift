@@ -11,7 +11,7 @@ struct TurnCue: Equatable, Codable {
 }
 
 struct WristState: Codable, Equatable {
-    enum Mode: String, Codable { case ready, walking, paused, proposal }
+    enum Mode: String, Codable { case ready, walking, paused, proposal, finished }
     enum Band: String, Codable { case slack, taut, stretching }
     var mode: Mode
     var band: Band = .slack
@@ -19,12 +19,18 @@ struct WristState: Codable, Equatable {
     var detail: String
     var cue: TurnCue?
     var proposalID: UUID?
+    var position: RoutePoint?
 }
 
 struct WristUpdate: Codable {
     let date: Date
     let cueDate: Date?
     let state: WristState
+    var route: SyncedRoute? = nil
+
+    func isFresh(at now: Date, within seconds: TimeInterval = 30) -> Bool {
+        (0...seconds).contains(now.timeIntervalSince(date))
+    }
 }
 
 enum StretchChoice: String { case undo, keep }

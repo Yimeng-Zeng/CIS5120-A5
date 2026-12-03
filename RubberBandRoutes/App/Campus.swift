@@ -24,8 +24,32 @@ enum Campus {
         CampusPlace("30th Street Station", 39.955, -75.18277),
         CampusPlace("Penn Museum", 39.9493, -75.1914),
         CampusPlace("Van Pelt Library", 39.9522, -75.1932),
-        CampusPlace("Penn Park", 39.9493, -75.1838)
+        CampusPlace("Penn Park", 39.9493, -75.1838),
+        // Approximate outdoor demo pins; MapKit resolves walkable approaches.
+        CampusPlace("Rittenhouse Square", 39.9495, -75.1719),
+        CampusPlace("City Hall", 39.9526, -75.1636),
+        CampusPlace("Love Park", 39.9540, -75.1657),
+        CampusPlace("Schuylkill River Park", 39.9471, -75.1814)
     ]
+}
+
+enum DemoArea: String, CaseIterable, Identifiable {
+    case campus = "University City", centerCity = "Center City"
+    var id: String { rawValue }
+    var region: MKCoordinateRegion {
+        switch self {
+        case .campus: return Campus.region
+        case .centerCity:
+            return MKCoordinateRegion(center: .init(latitude: 39.952, longitude: -75.171),
+                                      span: .init(latitudeDelta: 0.025, longitudeDelta: 0.035))
+        }
+    }
+    func contains(_ point: CLLocationCoordinate2D) -> Bool {
+        switch self {
+        case .campus: return Campus.contains(point)
+        case .centerCity: return (39.939...39.965).contains(point.latitude) && (-75.187 ... -75.146).contains(point.longitude)
+        }
+    }
 }
 
 extension Campus {

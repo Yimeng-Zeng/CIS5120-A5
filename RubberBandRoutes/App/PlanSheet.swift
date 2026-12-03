@@ -29,6 +29,10 @@ struct PlanSheet: View {
             }.padding(.top, 12)
             Text(locationHint ?? (stops.isEmpty ? "Tap a place or double-tap the map to add a stop" : "Drag to reshape · Double-tap to pin"))
                 .font(.inter(13)).foregroundStyle(Color.secondaryInk).padding(.top, 4)
+            if !busy && abs(length - goal.meters) > goal.meters * 0.10 {
+                Text("Closest available loop: \(goal.distance(abs(length - goal.meters))) \(goal.unit) \(length > goal.meters ? "above" : "below") your goal. Try removing a stop or changing your goal.")
+                    .font(.inter(13)).foregroundStyle(Color.secondaryInk).padding(.top, 6)
+            }
             if !stops.isEmpty {
                 ScrollView {
                     VStack(spacing: 0) {
@@ -40,12 +44,15 @@ struct PlanSheet: View {
                                 if let meters = stop.metersFromStart {
                                     Text("\(goal.distance(meters)) \(goal.unit)").font(.inter(13)).foregroundStyle(Color.secondaryInk)
                                 }
-                            }.frame(minHeight: 39)
+                                Button { remove(stop.place) } label: {
+                                    Image(systemName: "xmark.circle.fill").frame(width: 44, height: 44)
+                                }.accessibilityLabel("Remove " + stop.place.name)
+                            }.frame(minHeight: 44)
                             .accessibilityAction(named: "Remove stop") { remove(stop.place) }
                             Divider()
                         }
                     }
-                }.frame(height: min(120, CGFloat(stops.count) * 40)).padding(.top, 12)
+                }.frame(height: min(144, CGFloat(stops.count) * 48)).padding(.top, 12)
             }
             if let error {
                 HStack {

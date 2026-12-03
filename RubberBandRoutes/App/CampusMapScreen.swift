@@ -4,7 +4,13 @@ import SwiftUI
 struct CampusMapScreen: View {
     let goal: Goal
     let back: () -> Void
-    let link: CompanionLink
+    @ObservedObject var link: CompanionLink
+    @State private var area = DemoArea.campus
+    @State private var showPlaces = false
+    @State private var showHelp = false
+    @State private var showFinish = false
+    @State private var finished = false
+    @State private var summary: WalkSummary?
     @State private var routeID = UUID()
     @State private var proposalID: UUID?
     @StateObject private var location = RunLocation()
@@ -36,6 +42,10 @@ struct CampusMapScreen: View {
     }
 
     private var wristState: WristState {
+        if finished {
+            return WristState(mode: .finished, amount: goal.distance(location.meters) + " " + goal.unit,
+                              detail: Goal.clock(location.elapsed) + " · finished")
+        }
         guard running else {
             return WristState(mode: .ready, amount: "", detail: "\(goal.distance(displayLength)) \(goal.unit) loop")
         }
@@ -51,7 +61,8 @@ struct CampusMapScreen: View {
         let delta = goal.meters - projected
         let cue = paused ? nil : loop.flatMap { progress.turnCue(on: $0, routeID: routeID) }
         return WristState(mode: paused ? .paused : .walking, band: band, amount: goal.distance(abs(delta)),
-                          detail: goal.unit + (delta >= 0 ? " to spare" : " over"), cue: cue)
+                          detail: goal.unit + (delta >= 0 ? " to spare" : " over"), cue: cue,
+                          position: mapPosition.map { RoutePoint(latitude: $0.latitude, longitude: $0.longitude) })
     }
 
     private var mapPosition: CLLocationCoordinate2D? {
@@ -65,7 +76,8 @@ struct CampusMapScreen: View {
     var body: some View {
         RouteMap(path: remainingPath, traces: running ? location.tracks : [], walking: running, bandColor: bandState.color,
                  stops: stopList, livePoint: mapPosition, start: startPoint,
-                 following: running && location.activeSince != nil, editable: !busy && !editingStretch, pin: toggle, reshape: reshape)
+                 following: running && location.activeSince != nil, editable: !busy && !editingStretch && !finished,
+                 area: area, pin: toggle, reshape: reshape)
             .ignoresSafeArea(edges:.top)
             .safeAreaInset(edge: .bottom,spacing:0) {
                 if running {
@@ -75,7 +87,8 @@ struct CampusMapScreen: View {
                                  paused:location.activeSince == nil,
                                  status: editingStretch ? "+\(goal.distance(delta)) \(goal.unit) · +\(Int((delta / Goal.metersPerMile * goal.secondsPerMile / 60).rounded())) min" : budgetLabel,
                                  detail: location.activeSince == nil && !editingStretch ? "Paused" : bandState.label,
-                                 color:bandState.color, pendingStretch:editingStretch && !busy, togglePause:pause,undo:undo,keep:keep)
+                                 color:bandState.color, pendingStretch:editingStretch && !busy, togglePause:pause,undo:undo,keep:keep,
+                                 finish:{ showFinish = true })
                     }.disabled(busy).background(.white)
                 } else {
                     PlanSheet(goal:goal,length:displayLength,locationHint:location.fix == nil ? location.locationHint : nil,
@@ -87,16 +100,56 @@ struct CampusMapScreen: View {
                 Color.white.frame(height: 1).ignoresSafeArea(edges: .bottom)
             }
             .overlay(alignment:.top) {
-                ZStack {
+                VStack(spacing: 6) {
                     HStack {
-                        Button { location.stop(); back() } label: {
+                        Button {
+                            if running { showFinish = true } else { location.stop(); back() }
+                        } label: {
                             Image(systemName:"arrow.left").frame(width:50,height:50).background(.white,in:Circle())
                         }.accessibilityLabel("Back to setup")
                         Spacer()
+                        Text("\(goal.distance(goal.meters)) \(goal.unit) · ~\(Int(goal.minutes.rounded())) min")
+                            .font(.inter(15,"SemiBold"))
+                        Spacer()
+                        Button { showPlaces = true } label: {
+                            Image(systemName: "list.bullet").frame(width: 44, height: 50)
+                        }.accessibilityLabel("Browse places and map areas").disabled(busy || editingStretch)
+                        Button { showHelp = true } label: {
+                            Image(systemName: "questionmark.circle").frame(width: 44, height: 50)
+                        }.accessibilityLabel("Map instructions")
                     }
-                    Text("\(goal.distance(goal.meters)) \(goal.unit) · ~\(Int(goal.minutes.rounded())) min")
-                        .font(.inter(15,"SemiBold")).padding(.horizontal,20).frame(height:50).background(.white,in:Capsule())
+                    Text(link.connectionHint).font(.inter(11)).multilineTextAlignment(.center)
+                    if let issue = location.issue {
+                        Text(issue).font(.inter(13)).multilineTextAlignment(.center)
+                        HStack {
+                            Button("Retry location") { location.locate() }
+                            Button("Open Settings") {
+                                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                            }
+                        }.font(.inter(13, "SemiBold"))
+                    }
+                }.padding(10).background(.white, in: RoundedRectangle(cornerRadius: 20))
+                .foregroundStyle(Color.ink).padding(.horizontal,12).padding(.top,8)
+            }
+            .sheet(isPresented: $showPlaces) {
+                PlacePicker(area: $area, selected: Set(stopList.map(\.id)), running: running, choose: toggle)
+            }
+            .sheet(isPresented: $showHelp) {
+                NavigationStack {
+                    List {
+                        Text("Tap a named place or use the places list to add a stop.")
+                        Text("Double-tap an empty spot to pin it. Drag the route line to add a shaping stop.")
+                        Text("Before starting, remove stops with the × button in the list. During a walk, added stops create a paused proposal: Keep or Undo it on either device.")
+                        Text("Use the places list to switch between University City and Center City. Your actual location remains the start and finish.")
+                        Text("Slack: under 20% over goal. Taut: 20–50% over. Stretching: at least 50% over.")
+                        Text("Watch: open Route overview to see the loop, or Haptic settings to choose and preview turn cues.")
+                    }.navigationTitle("Using your map").toolbar { Button("Done") { showHelp = false } }
                 }.foregroundStyle(Color.ink).padding(.horizontal,24).padding(.top,8)
+            }
+            .sheet(item: $summary, onDismiss: back) { value in WalkSummaryScreen(summary: value) }
+            .confirmationDialog("Finish this walk?", isPresented: $showFinish, titleVisibility: .visible) {
+                Button("Finish and view summary", action: finish)
+                Button("Keep walking", role: .cancel) {}
             }
             .onChange(of: wristState, initial: true) { _, state in link.publish(state) }
             .task { location.locate() }
@@ -131,6 +184,10 @@ struct CampusMapScreen: View {
     }
     private func toggle(_ place: CampusPlace) {
         guard !busy, !editingStretch else { return }
+        guard stopList.count < 30 || stopList.contains(where: { $0.id == place.id }) else {
+            failure = "Use up to 30 stops for this demo loop."
+            return
+        }
         if running && stopList.contains(where: { $0.id == place.id }) { return }
         prepareEdit()
         if stopList.contains(where:{$0.id == place.id}) {
@@ -182,6 +239,7 @@ struct CampusMapScreen: View {
         loop = original; vertices = savedVertices; stopList = savedStops
         proposalID = nil
         savedLoop = nil
+        syncOverview()
         if !pausedBeforeEdit { location.resume() }
     }
     private func keep() {
@@ -189,6 +247,7 @@ struct CampusMapScreen: View {
         routeID = proposalID
         self.proposalID = nil
         savedLoop = nil
+        syncOverview()
         if !pausedBeforeEdit { location.resume() }
     }
     private func pause() {
@@ -201,6 +260,11 @@ struct CampusMapScreen: View {
     }
     private func begin() {
         guard loop != nil, !busy, let fix = location.fix else { return }
+        guard abs(fix.timestamp.timeIntervalSinceNow) < 15 else {
+            failure = "Wait for a fresh GPS location before starting."
+            location.locate()
+            return
+        }
         if let origin = startPoint, same(origin, fix.coordinate) {
             startWalk()
         } else {
@@ -245,6 +309,7 @@ struct CampusMapScreen: View {
                                                        departureMeters: departureMeters) {
                         loop = updated
                         routeID = UUID()
+                        syncOverview()
                         link.publish(wristState)
                         return
                     }
@@ -271,6 +336,24 @@ struct CampusMapScreen: View {
         link.openWatchForWalk()
     }
 
+    private func finish() {
+        startAfterRouting = false
+        requestID += 1
+        cancelReroute()
+        link.onChoice = nil
+        location.stop()
+        finished = true
+        summary = WalkSummary(goal: goal, meters: location.meters, seconds: location.elapsed, tracks: location.tracks)
+        link.publish(wristState)
+    }
+
+    private func syncOverview() {
+        guard let loop else { link.publishRoute(nil); return }
+        link.publishRoute(SyncedRoute(id: routeID, meters: loop.meters,
+                                    points: loop.path.map { RoutePoint(latitude: $0.latitude, longitude: $0.longitude) },
+                                    stops: stopList.map { RouteStop(name: $0.name, point: RoutePoint(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude)) }))
+    }
+
     private func setOrigin(_ coordinate: CLLocationCoordinate2D) {
         var stops = vertices
         if startPoint != nil { stops.removeFirst() }
@@ -280,9 +363,11 @@ struct CampusMapScreen: View {
         startPoint = coordinate
         vertices = [coordinate] + stops.filter { !same($0, coordinate) }
         loop = nil
+        link.publishRoute(nil)
     }
 
     @MainActor private func updateRoute() async {
+        guard !finished else { busy = false; return }
         let ticket = requestID
         busy = true; failure = nil
         defer { if requestID == ticket { busy = false } }
@@ -299,6 +384,7 @@ struct CampusMapScreen: View {
             try Task.checkCancellation()
             guard requestID == ticket else { return }
             loop = result
+            syncOverview()
             if running { progress = WalkProgress(remaining:result.meters, walked:location.meters) }
             if startAfterRouting {
                 startAfterRouting = false

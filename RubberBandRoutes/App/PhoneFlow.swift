@@ -9,6 +9,7 @@ struct PhoneFlow: View {
             CampusMapScreen(goal: goal, back: { planning = false }, link: link)
         } else {
             SetupScreen(goal: $goal) { planning = true }
+                .onAppear { link.publishRoute(nil) }
                 .onChange(of: goal.readyState, initial: true) { _, state in link.publish(state) }
         }
     }
