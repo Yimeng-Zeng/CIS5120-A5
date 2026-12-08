@@ -2,6 +2,10 @@
 
 Plan a loop around a distance or time goal, reshape it with stops, and follow progress and turn cues on iPhone and Apple Watch.
 
+## AI Usage
+
+Swift implementation done using Codex with the GPT-6-Astra model on xhigh efforts.
+
 ## Open and run
 
 Requires Xcode 16 or later with iOS 17+ and watchOS 10+ simulator runtimes. This repository includes two projects:
